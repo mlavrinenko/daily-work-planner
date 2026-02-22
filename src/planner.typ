@@ -34,11 +34,11 @@
 #let cb-size = 0.3cm
 #let checkbox-col-width = 0.5cm
 #let checkbox-gap = 0.2cm
-#let header-height = 1cm
+#let header-gap = 0cm
 #let timeline-height = 0.45cm
 #let marking-gap = 0.09cm
 
-#let day-gap = 0.4cm
+#let day-gap = 0.7cm
 #let days-per-page = 2
 
 // A5 height = 210mm, minus top+bottom margins
@@ -51,7 +51,7 @@
   let pair = fun-name(week, day-idx)
 
   box(height: section-height, width: 100%, {
-    {
+    let header = {
       box(
         move(
           dy: 0.8pt,
@@ -68,81 +68,90 @@
       h(6pt)
       text(size: 9pt, fill: luma(120), "(" + pair + ")")
     }
+    header
 
-    layout(size => {
-      let avail = section-height - header-height
-      let row-h = avail / row-count
+    context {
+      let header-height = measure(header).height
 
-      let line-x = checkbox-col-width + checkbox-gap
-      let line-w = size.width - line-x
+      layout(size => {
+        let avail = section-height - header-height - header-gap
+        let row-h = avail / row-count
 
-      for i in range(row-count) {
-        // Row layout (top to bottom): writing space | writing line | marking-gap | marking line | timeline ticks+labels
-        let marking-y = row-h * i + row-h - timeline-height
-        let writing-line-y = marking-y - marking-gap
+        // Pull rows up so first checkbox aligns right at the gap
+        let first-row-pad = row-h - timeline-height - marking-gap - cb-size
+        let rows-top = header-height + header-gap - first-row-pad
 
-        place(
-          top + left,
-          dy: writing-line-y - cb-size,
-          dx: (checkbox-col-width - cb-size) / 2,
-          rect(
-            width: cb-size,
-            height: cb-size,
-            radius: 1pt,
-            fill: white,
-            stroke: 0.5pt + black,
-          ),
-        )
+        let line-x = checkbox-col-width + checkbox-gap
+        let line-w = size.width - line-x
 
-        place(
-          top + left,
-          dy: writing-line-y,
-          dx: line-x,
-          line(length: line-w, stroke: 0.5pt + black),
-        )
+        for i in range(row-count) {
+          // Row layout (top to bottom): writing space | writing line | marking-gap | marking line | timeline ticks+labels
+          let marking-y = rows-top + row-h * (i + 1) - timeline-height
+          let writing-line-y = marking-y - marking-gap
 
-        place(
-          top + left,
-          dy: marking-y,
-          dx: line-x,
-          line(length: line-w, stroke: 0.5pt + black),
-        )
-
-        let tick-y = marking-y + 0.5pt
-        let half-tick = 0.12cm
-        let full-tick = 0.07cm
-
-        for h in range(hour-count + 1) {
-          let tick-x = line-x + line-w * h / hour-count
           place(
             top + left,
-            dy: tick-y,
-            dx: tick-x,
-            line(length: full-tick, angle: 90deg, stroke: 0.4pt + luma(60)),
-          )
-          place(
-            top + left,
-            dy: tick-y + full-tick,
-            dx: tick-x,
-            move(
-              dy: 0.05em,
-              dx: -0.3em,
-              text(size: 5pt, fill: luma(100), str(start-hour + h)),
+            dy: writing-line-y - cb-size,
+            dx: (checkbox-col-width - cb-size) / 2,
+            rect(
+              width: cb-size,
+              height: cb-size,
+              radius: 1pt,
+              fill: white,
+              stroke: 0.5pt + black,
             ),
           )
 
-          if h < hour-count {
-            let half-x = line-x + line-w * (h + 0.5) / hour-count
+          place(
+            top + left,
+            dy: writing-line-y,
+            dx: line-x,
+            line(length: line-w, stroke: 0.5pt + black),
+          )
+
+          place(
+            top + left,
+            dy: marking-y,
+            dx: line-x,
+            line(length: line-w, stroke: 0.5pt + black),
+          )
+
+          let tick-y = marking-y + 0.5pt
+          let half-tick = 0.12cm
+          let full-tick = 0.07cm
+
+          for h in range(hour-count + 1) {
+            let tick-x = line-x + line-w * h / hour-count
             place(
               top + left,
               dy: tick-y,
-              dx: half-x,
-              line(length: half-tick, angle: 90deg, stroke: 0.3pt + luma(120)),
+              dx: tick-x,
+              line(length: full-tick, angle: 90deg, stroke: 0.4pt + luma(60)),
             )
+            place(
+              top + left,
+              dy: tick-y + full-tick,
+              dx: tick-x,
+              move(
+                dy: 0.05em,
+                dx: -0.3em,
+                text(size: 5pt, fill: luma(100), str(start-hour + h)),
+              ),
+            )
+
+            if h < hour-count {
+              let half-x = line-x + line-w * (h + 0.5) / hour-count
+              place(
+                top + left,
+                dy: tick-y,
+                dx: half-x,
+                line(length: half-tick, angle: 90deg, stroke: 0.3pt + luma(120)),
+              )
+            }
           }
         }
-      }
-    })
+      })
+    }
   })
 }
 
