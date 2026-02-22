@@ -30,7 +30,7 @@
 #let days = ("Monday", "Tuesday", "Wednesday", "Thursday", "Friday")
 
 #let start-hour = 10
-#let end-hour = 19
+#let end-hour = 20
 #let hour-count = end-hour - start-hour // 9 hours
 #let row-count = 8
 
@@ -38,6 +38,7 @@
 #let checkbox-gap = 0.2cm
 #let header-height = 1cm
 #let timeline-height = 0.45cm // space for tick marks + labels
+#let marking-gap = 0.09cm // gap between writing line and marking line (for pencil marks)
 
 #let day-section(name, week, day-idx, section-height) = {
   // Header: [XX] Day Name (Adjective Animal)
@@ -73,35 +74,45 @@
       for i in range(row-count) {
         let y = row-h * i
 
-        // Checkbox on the left (aligned to writing line)
+        // Layout: writing space | writing line | marking-gap | marking line | timeline ticks+labels
         let cb-size = 0.3cm
-        let writing-h = row-h - timeline-height
+        let marking-y = y + row-h - timeline-height
+        let writing-line-y = marking-y - marking-gap
+
+        // Checkbox on the left (bottom aligned to writing line)
         place(
           top + left,
-          dy: y + writing-h - cb-size,
+          dy: writing-line-y - cb-size,
           dx: (checkbox-col-width - cb-size) / 2,
           rect(
             width: cb-size,
             height: cb-size,
             radius: 1pt,
             fill: white,
-            stroke: 0.5pt + luma(100),
+            stroke: 0.5pt + black,
           ),
         )
 
-        // Writing line (solid)
-        let line-y = y + writing-h
+        // Writing line (solid, for task names)
         place(
           top + left,
-          dy: line-y,
+          dy: writing-line-y,
           dx: line-x,
-          line(length: line-w, stroke: 0.5pt + luma(0)),
+          line(length: line-w, stroke: 0.5pt + black),
+        )
+
+        // Marking line (solid, for filling in time blocks)
+        place(
+          top + left,
+          dy: marking-y,
+          dx: line-x,
+          line(length: line-w, stroke: 0.5pt + black),
         )
 
         // Timeline ruler with ticks and labels
-        let tick-y = line-y + 0.5pt // just below the writing line
+        let tick-y = marking-y + 0.5pt
         let half-tick = 0.12cm
-        let full-tick = 0.2cm
+        let full-tick = 0.07cm
 
         for h in range(hour-count + 1) {
           // Full hour tick
@@ -119,6 +130,7 @@
             dy: tick-y + full-tick,
             dx: tick-x,
             move(
+              dy: 0.05em,
               dx: -0.3em,
               text(size: 5pt, fill: luma(100), hour-label),
             ),
