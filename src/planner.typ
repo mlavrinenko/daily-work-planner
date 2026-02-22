@@ -4,14 +4,11 @@
 
 #import "@preview/suiji:0.4.0": gen-rng-f, integers-f
 
-// Optional seed input for randomization (pass via --input seed=N)
 #let base-seed = int(sys.inputs.at("seed", default: "0"))
 
-// Load word lists
 #let adjectives = csv("res/adjectives.csv").map(row => row.at(0))
 #let animals = csv("res/animals.csv").map(row => row.at(0))
 
-// Generate a unique adjective+animal pair for a given week and day index
 #let fun-name(week, day-idx) = {
   let seed = base-seed + week * 5 + day-idx + 1
   let rng = gen-rng-f(seed)
@@ -31,18 +28,26 @@
 
 #let start-hour = 10
 #let end-hour = 20
-#let hour-count = end-hour - start-hour // 9 hours
+#let hour-count = end-hour - start-hour
 #let row-count = 8
 
+#let cb-size = 0.3cm
 #let checkbox-col-width = 0.5cm
 #let checkbox-gap = 0.2cm
 #let header-height = 1cm
-#let timeline-height = 0.45cm // space for tick marks + labels
-#let marking-gap = 0.09cm // gap between writing line and marking line (for pencil marks)
+#let timeline-height = 0.45cm
+#let marking-gap = 0.09cm
 
-#let day-section(name, week, day-idx, section-height) = {
-  // Header: [XX] Day Name (Adjective Animal)
-  let week-label = if week + 1 < 10 { "0" + str(week + 1) } else { str(week + 1) }
+#let day-gap = 0.4cm
+#let days-per-page = 2
+
+// A5 height = 210mm, minus top+bottom margins
+#let page-content-height = 210mm - 0.7cm - 0.7cm
+#let section-height = (page-content-height - day-gap * (days-per-page - 1)) / days-per-page
+
+#let day-section(name, week, day-idx) = {
+  let n = week + 1
+  let week-label = if n < 10 { "0" } else { "" } + str(n)
   let pair = fun-name(week, day-idx)
 
   box(height: section-height, width: 100%, {
@@ -72,14 +77,10 @@
       let line-w = size.width - line-x
 
       for i in range(row-count) {
-        let y = row-h * i
-
-        // Layout: writing space | writing line | marking-gap | marking line | timeline ticks+labels
-        let cb-size = 0.3cm
-        let marking-y = y + row-h - timeline-height
+        // Row layout (top to bottom): writing space | writing line | marking-gap | marking line | timeline ticks+labels
+        let marking-y = row-h * i + row-h - timeline-height
         let writing-line-y = marking-y - marking-gap
 
-        // Checkbox on the left (bottom aligned to writing line)
         place(
           top + left,
           dy: writing-line-y - cb-size,
@@ -93,7 +94,6 @@
           ),
         )
 
-        // Writing line (solid, for task names)
         place(
           top + left,
           dy: writing-line-y,
@@ -101,7 +101,6 @@
           line(length: line-w, stroke: 0.5pt + black),
         )
 
-        // Marking line (solid, for filling in time blocks)
         place(
           top + left,
           dy: marking-y,
@@ -109,13 +108,11 @@
           line(length: line-w, stroke: 0.5pt + black),
         )
 
-        // Timeline ruler with ticks and labels
         let tick-y = marking-y + 0.5pt
         let half-tick = 0.12cm
         let full-tick = 0.07cm
 
         for h in range(hour-count + 1) {
-          // Full hour tick
           let tick-x = line-x + line-w * h / hour-count
           place(
             top + left,
@@ -123,8 +120,6 @@
             dx: tick-x,
             line(length: full-tick, angle: 90deg, stroke: 0.4pt + luma(60)),
           )
-          // Hour label
-          let hour-label = str(start-hour + h)
           place(
             top + left,
             dy: tick-y + full-tick,
@@ -132,11 +127,10 @@
             move(
               dy: 0.05em,
               dx: -0.3em,
-              text(size: 5pt, fill: luma(100), hour-label),
+              text(size: 5pt, fill: luma(100), str(start-hour + h)),
             ),
           )
 
-          // Half-hour tick (skip after last hour)
           if h < hour-count {
             let half-x = line-x + line-w * (h + 0.5) / hour-count
             place(
@@ -152,34 +146,14 @@
   })
 }
 
-#let day-gap = 0.4cm
-#let days-per-page = 2
+#let all-days = range(start-week, start-week + weeks).map(week =>
+  days.enumerate().map(((i, day)) => (name: day, week: week, day-idx: i))
+).flatten()
 
-// Precompute section height from known page dimensions
-// A5 height = 210mm, minus top+bottom margins
-#let page-content-height = 210mm - 0.7cm - 0.7cm
-#let section-height = (page-content-height - day-gap * (days-per-page - 1)) / days-per-page
-
-// Collect all days across weeks
-#let all-days = {
-  let result = ()
-  for week in range(start-week, start-week + weeks) {
-    for (i, day) in days.enumerate() {
-      result.push((name: day, week: week, day-idx: i))
-    }
-  }
-  result
-}
-
-// Generate pages with two days each
 #set block(spacing: 0pt)
 #set par(spacing: 0pt, leading: 0pt)
 #for (idx, d) in all-days.enumerate() {
-  if calc.rem(idx, 2) == 0 {
-    if idx > 0 { pagebreak() }
-    day-section(d.name, d.week, d.day-idx, section-height)
-    v(day-gap)
-  } else {
-    day-section(d.name, d.week, d.day-idx, section-height)
-  }
+  if calc.rem(idx, days-per-page) == 0 and idx > 0 { pagebreak() }
+  day-section(d.name, d.week, d.day-idx)
+  if calc.rem(idx, days-per-page) == 0 { v(day-gap) }
 }
