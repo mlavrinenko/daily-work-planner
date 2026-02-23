@@ -1,4 +1,7 @@
 // Configuration via --input parameters
+// year: calendar year for day-of-year calculation (defaults to current year)
+#let year = int(sys.inputs.at("year", default: str(datetime.today().year())))
+
 // weeks: range like "1-52", "3-", "-35", "-", or "" (all default to 1-52 bounds)
 #let _weeks-raw = sys.inputs.at("weeks", default: "1-52")
 #let _weeks-parts = _weeks-raw.split("-")
@@ -59,8 +62,24 @@
   let n = week + 1
   let week-label = if n < 10 { "0" } else { "" } + str(n)
   let pair = fun-name(week, day-idx)
-  let day-of-year = week * 7 + day-idx + 1
-  let doy-label = str(day-of-year)
+
+  // Calculate actual day-of-year for the ISO week (using global year variable)
+  let jan4 = datetime(year: year, month: 1, day: 4)
+  let jan4_weekday = jan4.weekday() // 1=Mon..7=Sun
+  let jan4_ordinal = jan4.ordinal()
+
+  // Monday of ISO week 1 ordinal
+  let week1_mon_ordinal = jan4_ordinal - (jan4_weekday - 1)
+
+  // Day-of-year for this ISO week + weekday
+  let day-of-year = week1_mon_ordinal + week * 7 + day-idx
+
+  // Only show day-of-year if it's in the current year (1-365/366)
+  let doy-label = if day-of-year >= 1 and day-of-year <= 366 {
+    str(day-of-year)
+  } else {
+    "" // Leave blank for dates outside the target year
+  }
 
   box(height: section-height, width: 100%, {
     let header = {
