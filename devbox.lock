@@ -205,6 +205,90 @@
         }
       }
     },
+    "texliveMedium@latest": {
+      "last_modified": "2026-02-10T02:06:53Z",
+      "resolved": "github:NixOS/nixpkgs/49d75834011c94a120a9cb874ac1c4d8b7bfc767#texliveMedium",
+      "source": "devbox-search",
+      "version": "2025-env",
+      "systems": {
+        "aarch64-darwin": {
+          "outputs": [
+            {
+              "name": "out",
+              "path": "/nix/store/hx49qjnsyvd05n5mqrvi53cvlfsxm7m0-texlive-2025-env",
+              "default": true
+            },
+            {
+              "name": "man",
+              "path": "/nix/store/h012i4djif7sa0np67323971gvzxxnr5-texlive-2025-env-man",
+              "default": true
+            },
+            {
+              "name": "info",
+              "path": "/nix/store/68ls6spm9837f4x4vbjfspqwbbbcis1n-texlive-2025-env-info"
+            }
+          ],
+          "store_path": "/nix/store/hx49qjnsyvd05n5mqrvi53cvlfsxm7m0-texlive-2025-env"
+        },
+        "aarch64-linux": {
+          "outputs": [
+            {
+              "name": "out",
+              "path": "/nix/store/qxdhviifnzag7q12h3yl1pvcv3as917v-texlive-2025-env",
+              "default": true
+            },
+            {
+              "name": "man",
+              "path": "/nix/store/wqn3w198aryvwfiy45x42gdvi1k3kai7-texlive-2025-env-man",
+              "default": true
+            },
+            {
+              "name": "info",
+              "path": "/nix/store/w6qdzs673736qlxjapnv5ad9wa1l5bkf-texlive-2025-env-info"
+            }
+          ],
+          "store_path": "/nix/store/qxdhviifnzag7q12h3yl1pvcv3as917v-texlive-2025-env"
+        },
+        "x86_64-darwin": {
+          "outputs": [
+            {
+              "name": "out",
+              "path": "/nix/store/q9qqf0vqa93l2h6lh6iysj2xim9qy1hc-texlive-2025-env",
+              "default": true
+            },
+            {
+              "name": "man",
+              "path": "/nix/store/fcvib5dzsnqaiwniarwfndviqa3ibhjj-texlive-2025-env-man",
+              "default": true
+            },
+            {
+              "name": "info",
+              "path": "/nix/store/gdl671a8g4hff59rk20f8gaq6yfizwvm-texlive-2025-env-info"
+            }
+          ],
+          "store_path": "/nix/store/q9qqf0vqa93l2h6lh6iysj2xim9qy1hc-texlive-2025-env"
+        },
+        "x86_64-linux": {
+          "outputs": [
+            {
+              "name": "out",
+              "path": "/nix/store/pzz9q5d9wyc2sk2scxrdakclskprkz2w-texlive-2025-env",
+              "default": true
+            },
+            {
+              "name": "man",
+              "path": "/nix/store/n0f44vsk4mw6v87i196b3pslvczr985j-texlive-2025-env-man",
+              "default": true
+            },
+            {
+              "name": "info",
+              "path": "/nix/store/3yg8ysp0v2ikj0r5zspv2rkwldxmimiw-texlive-2025-env-info"
+            }
+          ],
+          "store_path": "/nix/store/pzz9q5d9wyc2sk2scxrdakclskprkz2w-texlive-2025-env"
+        }
+      }
+    },
     "tinymist@latest": {
       "last_modified": "2026-01-24T06:57:54Z",
       "resolved": "github:NixOS/nixpkgs/523257564973361cc3e55e3df3e77e68c20b0b80#tinymist",

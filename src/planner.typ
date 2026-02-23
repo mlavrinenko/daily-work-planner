@@ -1,6 +1,16 @@
 // Configuration via --input parameters
-#let weeks = int(sys.inputs.at("week-count", default: "3"))
-#let start-week = int(sys.inputs.at("start-week", default: "0"))
+// weeks: range like "1-52", "3-", "-35", "-", or "" (all default to 1-52 bounds)
+#let _weeks-raw = sys.inputs.at("weeks", default: "1-52")
+#let _weeks-parts = _weeks-raw.split("-")
+#assert(_weeks-parts.len() == 2, message: "weeks must be in format 'START-END', got: " + _weeks-raw)
+#let _weeks-start = if _weeks-parts.at(0) == "" { 1 } else { int(_weeks-parts.at(0)) }
+#let _weeks-end = if _weeks-parts.at(1) == "" { 52 } else { int(_weeks-parts.at(1)) }
+#assert(_weeks-start >= 1 and _weeks-start <= 52, message: "weeks start must be 1-52, got: " + str(_weeks-start))
+#assert(_weeks-end >= 1 and _weeks-end <= 52, message: "weeks end must be 1-52, got: " + str(_weeks-end))
+#assert(_weeks-start <= _weeks-end, message: "weeks start must be <= end, got: " + str(_weeks-start) + "-" + str(_weeks-end))
+// Convert 1-based range to 0-based indices used internally
+#let start-week = _weeks-start - 1
+#let weeks = _weeks-end - _weeks-start + 1
 
 #import "@preview/suiji:0.4.0": gen-rng-f, integers-f
 

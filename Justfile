@@ -30,10 +30,14 @@ update-animals:
     @echo "✓ Updated src/res/animals.csv ($(wc -l < src/res/animals.csv) words)"
 
 # Compile with a random seed (shuffles adjective+animal names)
-compile week-count="52" start-week="0":
-    @echo "Compiling {{week-count}} weeks starting from week {{start-week}} with random seed..."
-    @devbox run -- tinymist compile --root . --input "week-count={{week-count}}" --input "start-week={{start-week}}" --input "seed=$(shuf -i 1-999999 -n 1)" src/planner.typ out/planner.pdf
+compile weeks="1-52":
+    @echo "Compiling weeks {{ weeks }} with random seed..."
+    @devbox run -- tinymist compile --root . --input "weeks={{ weeks }}" --input "seed=$(shuf -i 1-999999 -n 1)" src/planner.typ out/planner.pdf
     @echo "✓ Compiled to out/planner.pdf"
+
+# Compile all year weeks from current week
+compile-current:
+    just compile $(date +%-V)-
 
 # Clean generated files
 clean:
@@ -43,3 +47,8 @@ clean:
 # Start preview mode
 preview:
     tinymist preview src/planner.typ
+
+# Compose printable file
+compose:
+    rm -f out/planner-book.pdf
+    pdfbook2 --paper=a4paper -o 0 -i 0 -t 0 -b 0 --short-edge --no-crop --signature=4 out/planner.pdf
