@@ -46,7 +46,7 @@ clean:
 
 # Start preview mode
 preview:
-    tinymist preview src/planner.typ
+    tinymist preview src/planner.typ --input=weeks=1-3
 
 # Compose printable file
 compose:

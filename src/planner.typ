@@ -59,6 +59,8 @@
   let n = week + 1
   let week-label = if n < 10 { "0" } else { "" } + str(n)
   let pair = fun-name(week, day-idx)
+  let day-of-year = week * 7 + day-idx + 1
+  let doy-label = str(day-of-year)
 
   box(height: section-height, width: 100%, {
     let header = {
@@ -77,6 +79,8 @@
       text(size: 16pt, weight: "bold", name)
       h(6pt)
       text(size: 9pt, fill: luma(120), "(" + pair + ")")
+      h(1fr)
+      text(size: 8pt, fill: luma(150), doy-label)
     }
     header
 
@@ -127,7 +131,8 @@
           )
 
           let tick-y = marking-y + 0.5pt
-          let half-tick = 0.12cm
+          let quarter-tick = 0.08cm
+          let half-tick = 0.14cm
           let full-tick = 0.07cm
 
           for h in range(hour-count + 1) {
@@ -156,6 +161,22 @@
                 dy: tick-y,
                 dx: half-x,
                 line(length: half-tick, angle: 90deg, stroke: 0.3pt + luma(120)),
+              )
+
+              let q1-x = line-x + line-w * (h + 0.25) / hour-count
+              place(
+                top + left,
+                dy: tick-y,
+                dx: q1-x,
+                line(length: quarter-tick, angle: 90deg, stroke: 0.25pt + luma(160)),
+              )
+
+              let q3-x = line-x + line-w * (h + 0.75) / hour-count
+              place(
+                top + left,
+                dy: tick-y,
+                dx: q3-x,
+                line(length: quarter-tick, angle: 90deg, stroke: 0.25pt + luma(160)),
               )
             }
           }
