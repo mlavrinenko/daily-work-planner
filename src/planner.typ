@@ -41,7 +41,7 @@
 #let hour-count = end-hour - start-hour
 #let row-count = 8
 
-#let cb-size = 0.3cm
+#let cb-size = 0.5cm
 #let checkbox-col-width = 0.5cm
 #let checkbox-gap = 0.2cm
 #let header-gap = 0cm
