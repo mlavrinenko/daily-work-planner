@@ -48,16 +48,19 @@ clean:
 preview:
     tinymist preview src/planner.typ --input=weeks=1-3
 
-# Compose printable A4 sheets (two A5 pages side-by-side, with binder margin)
+# Compose printable A4 two-sided sheets for cutting and disc binding
+# Each A4 sheet has two A5 pages side-by-side; signature=4 reorders pages
+# so that after cutting and stacking left+right halves, pages are sequential.
+
+# --otheredge rotates odd pages for short-edge duplex printing.
 compose:
     rm -f out/planner-book.pdf
     pdfjam \
-        --twoside \
-        --otheredge \
-        --nup 2x1 \
         --landscape \
+        --signature 4 \
         --paper a4paper \
         --delta '20mm 0mm' \
         --scale 0.95 \
+        --otheredge \
         --outfile out/planner-book.pdf \
         out/planner.pdf
