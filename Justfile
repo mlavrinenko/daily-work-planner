@@ -48,7 +48,16 @@ clean:
 preview:
     tinymist preview src/planner.typ --input=weeks=1-3
 
-# Compose printable file
+# Compose printable A4 sheets (two A5 pages side-by-side, with binder margin)
 compose:
     rm -f out/planner-book.pdf
-    pdfbook2 --paper=a4paper -o 0 -i 0 -t 0 -b 0 --short-edge --no-crop --signature=4 out/planner.pdf
+    pdfjam \
+        --twoside \
+        --otheredge \
+        --nup 2x1 \
+        --landscape \
+        --paper a4paper \
+        --delta '20mm 0mm' \
+        --scale 0.95 \
+        --outfile out/planner-book.pdf \
+        out/planner.pdf
