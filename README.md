@@ -2,53 +2,16 @@
 
 A minimalist daily planner template for A5 format with a playful twist — each day gets a unique fun name like "Celestial Kraken" or "Thunderous Phoenix".
 
-## Features
+![example](./example/preview.png)
 
-- **A5 format**, one day per page, Monday–Friday
-- **Timeline**: 10:00–19:00 with 15-minute intervals
-- **Checkboxes** for each time slot
-- **Alternating line styles**: solid black and dotted gray for easy visual separation
-- **Week numbers** in a compact badge (`01`, `02`, etc.)
-- **Fun daily names**: deterministic random "Adjective + Animal" pairs (e.g., *Cosmic Dragon*, *Velvet Unicorn*)
-- **Minimal margins** (0.7cm) — perfect for disc binding systems
-
-## Quick Start
-
-### Using Devbox (recommended)
-
-1. Install [Devbox](https://www.jetify.com/devbox)
-2. Enter the dev environment:
-   ```bash
-   devbox shell
-   ```
-3. Compile the planner:
-   ```bash
-   just compile 52  # 52 weeks (1 year)
-   ```
-
-### Manual
-
-1. Install [Typst](https://github.com/typst/typst)
-2. Configure weeks in `src/planner.typ`:
-   ```typst
-   #let weeks = 52  // Change to desired number
-   ```
-3. Compile:
-   ```bash
-   typst compile src/planner.typ out/planner.pdf
-   ```
-
-## Available Commands
-
-Using [Just](https://github.com/casey/just):
+## Build Your Own Unique Planner
 
 ```bash
-just update-all          # Update all word lists
-just update-adjectives   # Update adjectives.csv
-just update-animals      # Update animals.csv
-just compile 52          # Compile 52 weeks
-just clean              # Remove generated files
+just compile-current
+just compose
 ```
+
+Then print ./out/planner-book.pdf.
 
 ## Word Lists
 
